@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YouTube to Claude Skill: the easy guide</title><style>body{margin:0;font-family:Inter,Arial,sans-serif;color:#F4F5F7;background:#12161D;background-image:radial-gradient(50% 40% at 0 0,rgba(247,179,43,.22),transparent 70%),linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:auto,96px 96px,96px 96px;line-height:1.6}
+main{max-width:760px;margin:0 auto;padding:40px 22px 80px} img.logo{width:64px}
+h1{font-size:2.2rem;line-height:1.1;text-transform:uppercase;font-weight:800;margin:24px 0 8px} h2{color:#F7B32B;margin-top:42px;border-bottom:4px solid #F7B32B;display:inline-block;padding-bottom:4px}
+a{color:#F7B32B} p,li{color:#C9CED6} b{color:#F4F5F7} code{font-family:Menlo,Consolas,monospace;background:#1A202A;padding:2px 6px;border-radius:6px}
+pre{position:relative;background:#1A202A;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:18px;padding-right:90px;overflow-x:auto} pre code{background:none;padding:0;color:#F4F5F7}
+pre button{position:absolute;top:10px;right:10px;background:#F7B32B;color:#12161D;border:0;border-radius:8px;padding:6px 12px;font-weight:800;cursor:pointer}
+footer{color:#9AA3AF;font-size:.9rem;margin-top:50px}</style></head><body><main><img class="logo" src="logo.svg" alt="AH logo">
+<h1>YouTube → Claude Skill: the easy guide (Mac + Windows)</h1>
+<p>Turn a YouTube playlist into your own teacher inside Claude Code, using the free open-source tool
+<a href="https://github.com/Lum1104/video-to-skill">video-to-skill</a> by Lum1104.</p>
+<p>From the <i>2 Minutes with Hadidi</i> series by Ahmed ElHadidi. This guide is not affiliated with Anthropic or with the tool's author.</p>
+<h2>Mac (Terminal)</h2>
+<pre><button onclick="navigator.clipboard.writeText(this.nextSibling.textContent);this.textContent='Copied'">Copy</button><code>/bin/bash -c &quot;$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)&quot;
+brew install python@3.12 ffmpeg node
+npm install -g @anthropic-ai/claude-code
+claude</code></pre>
+<h2>Windows (PowerShell)</h2>
+<pre><button onclick="navigator.clipboard.writeText(this.nextSibling.textContent);this.textContent='Copied'">Copy</button><code>winget install Python.Python.3.12
+winget install Gyan.FFmpeg
+winget install OpenJS.NodeJS.LTS
+winget install Git.Git</code></pre>
+<p>Close and reopen PowerShell, then:</p>
+<pre><button onclick="navigator.clipboard.writeText(this.nextSibling.textContent);this.textContent='Copied'">Copy</button><code>npm install -g @anthropic-ai/claude-code
+claude</code></pre>
+<p>The first time you run <code>claude</code>, sign in with your Claude account.</p>
+<h2>Both: add the tool (once)</h2>
+<p>Type <code>/exit</code> to leave Claude, then run:</p>
+<pre><button onclick="navigator.clipboard.writeText(this.nextSibling.textContent);this.textContent='Copied'">Copy</button><code>npx skills add Lum1104/video-to-skill --skill video-to-skill --global --agent claude-code --yes</code></pre>
+<h2>Make your teacher</h2>
+<p>Start <code>claude</code> again and type:</p>
+<pre><button onclick="navigator.clipboard.writeText(this.nextSibling.textContent);this.textContent='Copied'">Copy</button><code>/video-to-skill https://www.youtube.com/playlist?list=... Teach me Excel for my weekly reports</code></pre>
+<p>When it finishes, it tells you the new Skill's name. Use it like this:</p>
+<pre><button onclick="navigator.clipboard.writeText(this.nextSibling.textContent);this.textContent='Copied'">Copy</button><code>/&lt;skill-name&gt; start</code></pre>
+<h2>Good to know</h2>
+<ul><li><b>Cost:</b> it uses your Claude usage. In my test, a 4-video course cost about USD 34. Start with one short video.</li><li><b>YouTube limits:</b> YouTube sometimes blocks downloads ("Too Many Requests"). In my test, 2 of 6 videos were blocked. Wait a while and run the same command again; it picks up where it stopped.</li><li><b>Honest output:</b> the Skill lists any videos it could not use.</li></ul>
+<h2>Licence</h2>
+<p>This guide: MIT. The tool itself: see <a href="https://github.com/Lum1104/video-to-skill">Lum1104/video-to-skill</a>.</p>
+<footer>Ahmed ElHadidi · 2 Minutes with Hadidi</footer></main></body></html>
