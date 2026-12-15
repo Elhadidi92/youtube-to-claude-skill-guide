@@ -1,38 +1,531 @@
-<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YouTube to Claude Skill: the easy guide</title><style>body{margin:0;font-family:Inter,Arial,sans-serif;color:#F4F5F7;background:#12161D;background-image:radial-gradient(50% 40% at 0 0,rgba(247,179,43,.22),transparent 70%),linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:auto,96px 96px,96px 96px;line-height:1.6}
-main{max-width:760px;margin:0 auto;padding:40px 22px 80px} img.logo{width:64px}
-h1{font-size:2.2rem;line-height:1.1;text-transform:uppercase;font-weight:800;margin:24px 0 8px} h2{color:#F7B32B;margin-top:42px;border-bottom:4px solid #F7B32B;display:inline-block;padding-bottom:4px}
-a{color:#F7B32B} p,li{color:#C9CED6} b{color:#F4F5F7} code{font-family:Menlo,Consolas,monospace;background:#1A202A;padding:2px 6px;border-radius:6px}
-pre{position:relative;background:#1A202A;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:18px;padding-right:90px;overflow-x:auto} pre code{background:none;padding:0;color:#F4F5F7}
-pre button{position:absolute;top:10px;right:10px;background:#F7B32B;color:#12161D;border:0;border-radius:8px;padding:6px 12px;font-weight:800;cursor:pointer}
-footer{color:#9AA3AF;font-size:.9rem;margin-top:50px}</style></head><body><main><img class="logo" src="logo.svg" alt="AH logo">
-<h1>YouTube → Claude Skill: the easy guide (Mac + Windows)</h1>
-<p>Turn a YouTube playlist into your own teacher inside Claude Code, using the free open-source tool
-<a href="https://github.com/Lum1104/video-to-skill">video-to-skill</a> by Lum1104.</p>
-<p>From the <i>2 Minutes with Hadidi</i> series by Ahmed ElHadidi. This guide is not affiliated with Anthropic or with the tool's author.</p>
-<h2>Mac (Terminal)</h2>
-<pre><button onclick="navigator.clipboard.writeText(this.nextSibling.textContent);this.textContent='Copied'">Copy</button><code>/bin/bash -c &quot;$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)&quot;
-brew install python@3.12 ffmpeg node
-npm install -g @anthropic-ai/claude-code
-claude</code></pre>
-<h2>Windows (PowerShell)</h2>
-<pre><button onclick="navigator.clipboard.writeText(this.nextSibling.textContent);this.textContent='Copied'">Copy</button><code>winget install Python.Python.3.12
-winget install Gyan.FFmpeg
-winget install OpenJS.NodeJS.LTS
-winget install Git.Git</code></pre>
-<p>Close and reopen PowerShell, then:</p>
-<pre><button onclick="navigator.clipboard.writeText(this.nextSibling.textContent);this.textContent='Copied'">Copy</button><code>npm install -g @anthropic-ai/claude-code
-claude</code></pre>
-<p>The first time you run <code>claude</code>, sign in with your Claude account.</p>
-<h2>Both: add the tool (once)</h2>
-<p>Type <code>/exit</code> to leave Claude, then run:</p>
-<pre><button onclick="navigator.clipboard.writeText(this.nextSibling.textContent);this.textContent='Copied'">Copy</button><code>npx skills add Lum1104/video-to-skill --skill video-to-skill --global --agent claude-code --yes</code></pre>
-<h2>Make your teacher</h2>
-<p>Start <code>claude</code> again and type:</p>
-<pre><button onclick="navigator.clipboard.writeText(this.nextSibling.textContent);this.textContent='Copied'">Copy</button><code>/video-to-skill https://www.youtube.com/playlist?list=... Teach me Excel for my weekly reports</code></pre>
-<p>When it finishes, it tells you the new Skill's name. Use it like this:</p>
-<pre><button onclick="navigator.clipboard.writeText(this.nextSibling.textContent);this.textContent='Copied'">Copy</button><code>/&lt;skill-name&gt; start</code></pre>
-<h2>Good to know</h2>
-<ul><li><b>Cost:</b> it uses your Claude usage. In my test, a 4-video course cost about USD 34. Start with one short video.</li><li><b>YouTube limits:</b> YouTube sometimes blocks downloads ("Too Many Requests"). In my test, 2 of 6 videos were blocked. Wait a while and run the same command again; it picks up where it stopped.</li><li><b>Honest output:</b> the Skill lists any videos it could not use.</li></ul>
-<h2>Licence</h2>
-<p>This guide: MIT. The tool itself: see <a href="https://github.com/Lum1104/video-to-skill">Lum1104/video-to-skill</a>.</p>
-<footer>Ahmed ElHadidi · 2 Minutes with Hadidi</footer></main></body></html>
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube to Skill Guidebook</title>
+<meta name="claude:search" content="A dark, amber-accented illustrated, step-by-step guidebook for turning a YouTube video or playlist into a reusable Claude skill with Claude Code and the video-to-skill tool. Switch between Mac and Windows instructions, copy each command, build your own command, and see real screenshots of each stage. Reads like an assembly manual or a how-to booklet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, explained like to a five-year-old, in Hadidi's own brand
+   IDEA a "2 Minutes with Hadidi" episode turned into an assembly booklet: numbered build steps with drawn parts
+   PICTURE the pipeline drawn on his charcoal grid: video, computer running Claude Code, skill card, a person asking
+   COLOUR charcoal #12161D canvas with 96px grid, amber #F7B32B glow and accents, white headlines, muted #9AA3AF text
+   TYPE Inter 800 capitals for headlines (line two in amber), Inter for text, JetBrains Mono for commands
+   LAYOUT logo top-left, eyebrow, two-line headline, amber bar, OS switch; picture panel; then one column of steps */
+:root{color-scheme:dark;--bg:#12161D;--ink:#F4F5F7;--soft:#9AA3AF;--sky:#12161D;--skyl:#171C24;--org:#F7B32B;--line:rgba(255,255,255,.10);--code:#0C0F14;--paper:#1A202A;--teal:#1CC8B7}
+.grid{background-color:#12161D;background-image:radial-gradient(60% 55% at 0% 0%,rgba(247,179,43,.22),transparent 70%),radial-gradient(55% 60% at 100% 100%,rgba(247,179,43,.16),transparent 70%),linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:auto,auto,96px 96px,96px 96px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Inter,Arial,sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.015em;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,3.6vw,40px)}
+h3{font-size:21px}
+p{margin:0 0 12px}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+pre,.scroll{overflow-x:auto}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body[data-os=mac] .win,body[data-os=win] .mac{display:none!important}
+</style>
+</head>
+<body data-os="mac">
+
+<style>
+.hero{padding-bottom:0}
+.hero .wrap{display:grid;gap:18px}
+.logo{width:76px;height:auto;display:block}
+.eyebrow{color:var(--org);font-weight:700;text-transform:uppercase;letter-spacing:.2em;font-size:15px;margin-top:26px}
+.hero h1{font-size:clamp(40px,6.4vw,88px);text-transform:uppercase;line-height:.95;margin-top:10px}
+.hero h1 span{display:block;color:var(--org)}
+.bar{height:6px;width:min(420px,70%);background:var(--org);margin:24px 0 18px}
+.hero .lead{font-size:18px;max-width:58ch;color:var(--soft)}
+.top{display:flex;flex-wrap:wrap;gap:20px 32px;align-items:end;justify-content:space-between}
+.os{display:inline-flex;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+.os button{font:700 15px Inter,Arial,sans-serif;border:0;border-radius:999px;padding:10px 22px;min-height:44px;background:transparent;color:var(--ink);cursor:pointer}
+.os button[aria-pressed=true]{background:var(--org);color:#12161D}
+.oslabel{font-size:14px;margin-bottom:6px;color:var(--soft)}
+.machine{background:rgba(26,32,42,.75);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;margin-top:14px;padding:12px 12px 0;backdrop-filter:blur(2px)}
+.machine svg{display:block;width:100%;height:auto}
+.machine text{font-family:Inter,Arial,sans-serif;fill:#F4F5F7}
+.toc{display:flex;gap:8px 18px;flex-wrap:wrap;padding:14px max(5vw,16px);border-bottom:1px solid var(--line);font-size:15px;background:#12161D}
+.toc a{text-decoration:none;padding:6px 0;border-bottom:2px solid transparent;color:var(--soft)}
+.toc a:hover{border-color:var(--org);color:var(--ink)}
+@media(min-width:900px){.toc{position:sticky;top:0;z-index:5}}
+</style>
+<header class="band hero grid">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="56 0 708 866" role="img" aria-label="AH logo">
+<path fill="#FFFFFF" d="M291 782L66 652V256L410 58L494 106.5V685L426 725V145.7L410 136.5L134 295.8V613L291 703.6Z"/>
+<path fill="#FFFFFF" d="M582 275L652 315V594L582 635V500H494V432H582Z"/>
+<path fill="#E9A13C" fill-rule="evenodd" d="M530 127L753 256V652L410 850L323 800V500H237V651L169 612V316L394 183.5V762L410 771.5L685 613V295.8L530 205.7ZM237 354.7L323 304V432H237Z"/>
+<circle cx="505" cy="40" r="30" fill="#7A6B72"/>
+</svg>
+
+    <div class="eyebrow">A step-by-step guidebook</div>
+    <h1>YouTube to<span>Claude skill</span></h1>
+    <div class="bar"></div>
+    <p class="lead">You give Claude a link. A helper on your computer watches the video, writes down what it teaches, and saves it as a skill Claude can use for you any time.</p>
+   </div>
+   <div>
+    <div class="oslabel">My computer is a</div>
+    <div class="os" role="group" aria-label="Choose your computer">
+     <button type="button" id="os-mac" data-set="mac" aria-pressed="true">Mac</button>
+     <button type="button" id="os-win" data-set="win" aria-pressed="false">Windows</button>
+    </div>
+   </div>
+  </div>
+  <div class="machine">
+   <svg viewBox="0 0 1000 340" role="img" aria-label="A video goes into Claude Code on your computer, which writes a skill card that Claude then uses when you ask">
+    <defs>
+     <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#F7B32B"/></marker>
+     <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#F7B32B" stop-opacity=".35"/><stop offset="1" stop-color="#F7B32B" stop-opacity="0"/></radialGradient>
+     <linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#232B37"/><stop offset="1" stop-color="#151A22"/></linearGradient>
+    </defs>
+    <g stroke="#1CC8B7" stroke-opacity=".28" stroke-width="1">
+     <path d="M20 40L120 20L200 52M760 30L860 12L960 44M30 300L140 318M860 318L980 290" fill="none"/>
+    </g>
+    <g fill="#1CC8B7" opacity=".5"><circle cx="120" cy="20" r="3"/><circle cx="200" cy="52" r="3"/><circle cx="860" cy="12" r="3"/><circle cx="960" cy="44" r="3"/><circle cx="140" cy="318" r="3"/><circle cx="980" cy="290" r="3"/></g>
+    <ellipse cx="475" cy="150" rx="210" ry="140" fill="url(#glow)"/>
+    <ellipse cx="500" cy="320" rx="470" ry="10" fill="#000" opacity=".35"/>
+    <!-- 1 video -->
+    <g>
+     <rect x="40" y="76" width="190" height="124" rx="14" fill="#0C0F14" stroke="#2A3340"/>
+     <rect x="52" y="88" width="166" height="100" rx="8" fill="url(#scr)"/>
+     <g stroke="#F7B32B" stroke-opacity=".18"><path d="M52 113H218M52 138H218M52 163H218M93 88V188M135 88V188M176 88V188"/></g>
+     <circle cx="135" cy="138" r="26" fill="#F7B32B"/>
+     <path d="M127 124L150 138L127 152z" fill="#12161D"/>
+     <rect x="52" y="178" width="166" height="5" rx="2.5" fill="#ffffff" opacity=".18"/>
+     <rect x="52" y="178" width="70" height="5" rx="2.5" fill="#F7B32B"/>
+     <rect x="115" y="200" width="40" height="30" fill="#0C0F14" stroke="#2A3340"/>
+     <rect x="85" y="230" width="100" height="10" rx="5" fill="#0C0F14" stroke="#2A3340"/>
+     <text x="135" y="290" text-anchor="middle" font-size="19" font-weight="700">1. A video or playlist</text>
+    </g>
+    <path d="M246 138H322" stroke="#F7B32B" stroke-width="4" fill="none" marker-end="url(#ar)"/>
+    <!-- 2 computer -->
+    <g>
+     <rect x="340" y="50" width="270" height="172" rx="14" fill="#0C0F14" stroke="#2A3340"/>
+     <rect x="354" y="64" width="242" height="144" rx="6" fill="#070A0E"/>
+     <circle cx="368" cy="76" r="4" fill="#ff5f57"/><circle cx="381" cy="76" r="4" fill="#febc2e"/><circle cx="394" cy="76" r="4" fill="#28c840"/>
+     <text x="366" y="106" font-size="14" style="fill:#F7B32B;font-family:'JetBrains Mono',monospace">❯ /video-to-skill</text>
+     <rect x="366" y="118" width="150" height="7" rx="3.5" fill="#232B37"/>
+     <rect x="366" y="134" width="190" height="7" rx="3.5" fill="#232B37"/>
+     <rect x="366" y="150" width="120" height="7" rx="3.5" fill="#1CC8B7" opacity=".55"/>
+     <g transform="translate(548 172)">
+      <circle r="20" fill="#F7B32B"/><circle r="8" fill="#070A0E"/>
+      <g fill="#F7B32B"><rect x="-5" y="-28" width="10" height="10" rx="2"/><rect x="-5" y="18" width="10" height="10" rx="2"/><rect x="-28" y="-5" width="10" height="10" rx="2"/><rect x="18" y="-5" width="10" height="10" rx="2"/></g>
+     </g>
+     <path d="M320 222H630L606 244H344z" fill="#232B37"/>
+     <text x="475" y="290" text-anchor="middle" font-size="19" font-weight="700">2. Claude Code watches it</text>
+    </g>
+    <path d="M638 138H704" stroke="#F7B32B" stroke-width="4" fill="none" marker-end="url(#ar)"/>
+    <!-- 3 card -->
+    <g>
+     <rect x="736" y="66" width="170" height="196" rx="12" fill="#000" opacity=".35"/>
+     <rect x="728" y="58" width="170" height="196" rx="12" fill="#1A202A" stroke="#F7B32B" stroke-width="2"/>
+     <path d="M728 70a12 12 0 0 1 12 -12h146a12 12 0 0 1 12 12v28h-170z" fill="#F7B32B"/>
+     <text x="746" y="84" font-size="17" font-weight="800" style="fill:#12161D">SKILL.md</text>
+     <g fill="#F4F5F7" opacity=".22"><rect x="770" y="116" width="104" height="7" rx="3.5"/><rect x="770" y="144" width="90" height="7" rx="3.5"/><rect x="770" y="172" width="110" height="7" rx="3.5"/><rect x="770" y="200" width="80" height="7" rx="3.5"/></g>
+     <g stroke="#F7B32B" stroke-width="3.5" fill="none" stroke-linecap="round"><path d="M748 119l5 5l9 -10"/><path d="M748 147l5 5l9 -10"/><path d="M748 175l5 5l9 -10"/><path d="M748 203l5 5l9 -10"/></g>
+     <text x="813" y="290" text-anchor="middle" font-size="19" font-weight="700">3. A skill card is saved</text>
+    </g>
+    <path d="M906 130C962 130 970 42 902 30" stroke="#F7B32B" stroke-width="4" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/>
+    <g transform="translate(560 8)"><rect width="330" height="36" rx="18" fill="#F7B32B"/><text x="165" y="24" text-anchor="middle" font-size="16" font-weight="800" style="fill:#12161D">4. You ask: /my-skill start</text></g>
+   </svg>
+  </div>
+ </div>
+</header>
+<nav class="toc scroll" aria-label="Sections">
+ <a href="#idea">The idea</a><a href="#ready">Before you start</a><a href="#install">Part A: install once</a><a href="#make">Part B: make a skill</a><a href="#builder">Command builder</a><a href="#use">Part C: use it</a><a href="#fix">If something goes wrong</a><a href="#card">Cheat card</a>
+</nav>
+
+<style>
+.idea{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(24px,4vw,56px);align-items:start}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;counter-reset:s}
+.strip div{border:2px solid var(--line);border-radius:14px;padding:16px;position:relative;background:var(--paper)}
+.strip div:not(:last-child)::after{content:"";position:absolute;right:-13px;top:50%;width:14px;height:14px;background:var(--org);clip-path:polygon(0 0,100% 50%,0 100%);transform:translateY(-50%)}
+.strip b{display:block;font:600 18px Inter,Arial,sans-serif;margin-bottom:4px}
+.strip span{font-size:15px;color:var(--soft)}
+@media(max-width:760px){.idea{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.strip{grid-template-columns:minmax(0,1fr)}.strip div:not(:last-child)::after{right:50%;top:auto;bottom:-13px;transform:translateX(50%) rotate(90deg)}}
+</style>
+<section class="band" id="idea">
+ <div class="wrap idea">
+  <div>
+   <h2>The idea: hire a student who never forgets</h2>
+   <p style="margin-top:14px">Imagine giving a student a course. They watch every lesson, take neat notes with the time of each moment and a picture of the screen, then write one recipe card per topic.</p>
+   <p>Afterwards you can ask that student to teach you, quiz you, or do the job the course showed. That recipe card is a <b>skill</b>. Claude reads it whenever you call its name.</p>
+  </div>
+  <div class="strip" role="list">
+   <div role="listitem"><b>You bring</b><span>One YouTube link and one sentence on what you want from it.</span></div>
+   <div role="listitem"><b>It does</b><span>Downloads, listens, reads the screen, splits big courses, writes and checks the cards.</span></div>
+   <div role="listitem"><b>You get</b><span>A skill you call with a slash, like <code>/copilot-teams start</code>.</span></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.ready{background:var(--skyl)}
+.checks{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px}
+.checks li{background:var(--paper);border-radius:12px;padding:14px 16px 14px 48px;position:relative}
+.checks li::before{content:"";position:absolute;left:16px;top:17px;width:20px;height:20px;border-radius:6px;border:2.5px solid var(--org)}
+.checks li{border:1px solid var(--line)}
+.checks b{display:block}
+.checks span{font-size:15px;color:var(--soft)}
+</style>
+<section class="band ready" id="ready">
+ <div class="wrap">
+  <h2>Before you start, tick these</h2>
+  <ul class="checks">
+   <li><b>A paid Claude plan</b><span>Pro or Max. Claude Code is not in the free plan.</span></li>
+   <li class="mac"><b>A Mac</b><span>Recent macOS, signed in as an admin user (you will need its password once).</span></li>
+   <li class="win"><b>A Windows PC</b><span>Windows 10 (version 1809 or later) or Windows 11.</span></li>
+   <li><b>About 30 minutes</b><span>Most of it is waiting for downloads. You do it once.</span></li>
+   <li><b>Good internet</b><span>The tools and the videos download to your computer.</span></li>
+  </ul>
+ </div>
+</section>
+
+<style>
+.steps{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:18px}
+.step{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,300px);gap:18px 24px;align-items:start;border-top:2px solid var(--line);padding-top:22px}
+.num{font:800 46px/1 Inter,Arial,sans-serif;color:var(--org)}
+.step h3{margin-bottom:8px}
+.step p{color:var(--ink)}
+.say{font-size:15px;color:var(--soft)}
+.cmd{position:relative;margin:10px 0 12px}
+.cmd pre{background:var(--code);color:#F4F5F7;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0;font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.copy{position:absolute;top:8px;right:8px;font:700 13px Inter,sans-serif;border:0;border-radius:8px;padding:8px 12px;min-height:36px;background:var(--org);color:#12161D;cursor:pointer}
+.cmd pre{padding-right:84px}
+.pic{background:var(--skyl);border-radius:14px;padding:12px;display:grid;place-items:center;min-height:150px}
+.pic img{width:100%;height:auto;border-radius:8px;display:block}
+.pic svg{width:100%;max-width:240px;height:auto}
+.pic figcaption{font-size:13px;color:var(--soft);margin-top:8px;text-align:center}
+figure{margin:0}
+kbd{font:600 14px Inter,sans-serif;border:1.5px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 7px;background:var(--paper)}
+.note{border-left:4px solid var(--org);padding:6px 0 6px 14px;margin:12px 0;font-size:15px}
+@media(max-width:860px){.step{grid-template-columns:48px minmax(0,1fr)}.step .pic{grid-column:2}.num{font-size:36px}}
+</style>
+<section class="band" id="install">
+ <div class="wrap">
+  <h2>Part A: install the tools once</h2>
+  <p class="say" style="margin-top:10px">Five steps. You type into a black text window (the terminal). Paste with <span class="mac"><kbd>⌘</kbd> <kbd>V</kbd></span><span class="win"><kbd>Ctrl</kbd> <kbd>V</kbd> or right-click</span>, then press <kbd>Return</kbd>.</p>
+  <ol class="steps">
+   <li class="step">
+    <div class="num">1</div>
+    <div>
+     <h3>Open the terminal</h3>
+     <p class="mac">Press <kbd>⌘</kbd> <kbd>Space</kbd>, type <b>Terminal</b>, press <kbd>Return</kbd>. A small dark window opens with a blinking cursor.</p>
+     <p class="win">Click Start, type <b>PowerShell</b>, open it. You do not need "Run as administrator". The line starts with <code>PS C:\Users\YourName&gt;</code>.</p>
+     <p class="say">Think of it as a chat box for your computer: you type an instruction, it does it.</p>
+    </div>
+    <figure class="pic"><svg viewBox="0 0 240 150" role="img" aria-label="A terminal window with a blinking cursor"><rect x="10" y="12" width="220" height="126" rx="12" fill="#0C0F14"/><circle cx="28" cy="28" r="5" fill="#ff5f57"/><circle cx="44" cy="28" r="5" fill="#febc2e"/><circle cx="60" cy="28" r="5" fill="#28c840"/><text x="26" y="72" font-size="18" style="fill:#F7B32B;font-family:'JetBrains Mono',monospace">~ %</text><rect x="70" y="58" width="11" height="18" fill="#F7B32B"/></svg></figure>
+   </li>
+   <li class="step">
+    <div class="num">2</div>
+    <div>
+     <h3 class="mac">Paste the one install line</h3>
+     <h3 class="win">Install the helper tools</h3>
+     <p class="mac">This installs Homebrew (the terminal's app store), FFmpeg (cuts video into sound and pictures), Python, Node, the video-to-skill tool and Claude Code, in that order.</p>
+     <div class="cmd mac"><pre>command -v brew &gt;/dev/null || /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"; eval "$(/opt/homebrew/bin/brew shellenv)"; brew install ffmpeg python@3.12 node &amp;&amp; npx -y skills@latest add Lum1104/video-to-skill --skill video-to-skill --global --agent claude-code --yes &amp;&amp; (command -v claude &gt;/dev/null || curl -fsSL https://claude.ai/install.sh | bash) &amp;&amp; echo "✅ VIDEO-TO-SKILL READY"</pre><button class="copy" type="button">Copy</button></div>
+     <p class="win">Windows has its own app store for the terminal, called winget. This line adds Git, FFmpeg, Python and Node.</p>
+     <div class="cmd win"><pre>winget install -e --id Git.Git; winget install -e --id Gyan.FFmpeg; winget install -e --id Python.Python.3.12; winget install -e --id OpenJS.NodeJS.LTS</pre><button class="copy" type="button">Copy</button></div>
+     <p class="win note">When it finishes, <b>close PowerShell and open a new one</b>, so it can find the new tools.</p>
+    </div>
+    <figure class="pic"><svg viewBox="0 0 240 150" role="img" aria-label="Boxes of tools dropping into a computer"><rect x="60" y="78" width="120" height="62" rx="10" fill="#0C0F14"/><rect x="72" y="88" width="96" height="40" rx="5" fill="#B97F1C"/><g><rect x="30" y="14" width="44" height="40" rx="6" fill="#F7B32B"/><rect x="98" y="6" width="44" height="40" rx="6" fill="#F7B32B"/><rect x="166" y="14" width="44" height="40" rx="6" fill="#F7B32B"/></g><g stroke="#0C0F14" stroke-width="3" fill="none" stroke-linecap="round"><path d="M52 58Q70 70 90 80"/><path d="M120 50V74"/><path d="M188 58Q170 70 150 80"/></g></svg></figure>
+   </li>
+   <li class="step">
+    <div class="num">3</div>
+    <div>
+     <h3 class="mac">Answer its three questions</h3>
+     <h3 class="win">Install Claude Code</h3>
+     <ol class="mac" style="padding-left:20px;margin:0 0 10px">
+      <li><b>Password:</b> type your Mac login password and press <kbd>Return</kbd>. Nothing shows while you type. That is normal.</li>
+      <li><b>Press RETURN to continue:</b> press <kbd>Return</kbd>.</li>
+      <li><b>Proceed with the installation? [y/n]:</b> type <kbd>y</kbd> and press <kbd>Return</kbd>. Then wait 5 to 10 minutes.</li>
+     </ol>
+     <p class="mac">It ends with a green <b>VIDEO-TO-SKILL READY</b>.</p>
+     <p class="win">This is the official installer from Anthropic. Paste it into the new PowerShell window.</p>
+     <div class="cmd win"><pre>irm https://claude.ai/install.ps1 | iex</pre><button class="copy" type="button">Copy</button></div>
+    </div>
+    <figure class="pic mac"><img src="shots/step3-approve-downloads.png" alt="Terminal listing packages and asking Do you want to proceed with the installation y/n" loading="lazy"><figcaption>Type y here, then Return</figcaption></figure>
+    <figure class="pic win"><svg viewBox="0 0 240 150" role="img" aria-label="A download arrow landing in a terminal"><rect x="30" y="60" width="180" height="80" rx="12" fill="#0C0F14"/><text x="48" y="108" font-size="17" style="fill:#F7B32B;font-family:'JetBrains Mono',monospace">PS C:\&gt; claude</text><path d="M120 6V46" stroke="#F7B32B" stroke-width="6" stroke-linecap="round"/><path d="M104 32L120 50L136 32" stroke="#F7B32B" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></figure>
+   </li>
+   <li class="step">
+    <div class="num">4</div>
+    <div>
+     <h3 class="mac">Tell the Mac where Claude lives, and start it</h3>
+     <h3 class="win">Add the video-to-skill tool</h3>
+     <div class="cmd mac"><pre>echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' &gt;&gt; ~/.zprofile; echo 'export PATH="$HOME/.local/bin:$PATH"' &gt;&gt; ~/.zshrc; source ~/.zprofile; source ~/.zshrc; claude</pre><button class="copy" type="button">Copy</button></div>
+     <p class="mac say">You only do this once. From now on, typing <code>claude</code> starts it.</p>
+     <div class="cmd win"><pre>npx.cmd -y skills@latest add Lum1104/video-to-skill --skill video-to-skill --global --agent claude-code --yes</pre><button class="copy" type="button">Copy</button></div>
+     <p class="win say">We use <code>npx.cmd</code> because PowerShell sometimes blocks plain <code>npx</code>.</p>
+    </div>
+    <figure class="pic mac"><img src="shots/step4-ready.png" alt="Terminal showing Claude Code successfully installed and VIDEO-TO-SKILL READY" loading="lazy"><figcaption>The green line means everything installed</figcaption></figure>
+    <figure class="pic win"><svg viewBox="0 0 240 150" role="img" aria-label="A recipe card slotting into a folder"><rect x="40" y="56" width="160" height="84" rx="10" fill="#F7B32B"/><rect x="40" y="46" width="70" height="20" rx="6" fill="#F7B32B"/><rect x="74" y="10" width="92" height="104" rx="8" fill="#fff" stroke="#0C0F14" stroke-width="2.5"/><g stroke="#F7B32B" stroke-width="3" fill="none" stroke-linecap="round"><path d="M86 36l4 4l8 -8"/><path d="M86 58l4 4l8 -8"/></g><g fill="#0C0F14" opacity=".25"><rect x="106" y="34" width="46" height="6" rx="3"/><rect x="106" y="56" width="40" height="6" rx="3"/></g><rect x="40" y="86" width="160" height="54" rx="10" fill="#B97F1C"/></svg></figure>
+   </li>
+   <li class="step">
+    <div class="num">5</div>
+    <div>
+     <h3>Sign in and say yes to the welcome screens</h3>
+     <p class="win">Type <code>claude</code> and press <kbd>Enter</kbd>.</p>
+     <p>Choose to sign in with your <b>Claude account</b>. A browser page opens; approve it. Then press <kbd>Return</kbd> through the security notes, the terminal set-up and "trust this folder".</p>
+     <p>You are ready when you see an empty box with a <b>❯</b> arrow.</p>
+    </div>
+    <figure class="pic mac"><img src="shots/step5-claude-code-ready.png" alt="Claude Code open, signed in, with an empty prompt box and auto mode on" loading="lazy"><figcaption>The ❯ box: Claude Code is listening</figcaption></figure>
+    <figure class="pic win"><svg viewBox="0 0 240 150" role="img" aria-label="Claude Code prompt box ready"><rect x="14" y="20" width="212" height="110" rx="12" fill="#0C0F14"/><rect x="30" y="78" width="180" height="34" rx="8" fill="none" stroke="#F7B32B" stroke-width="2"/><text x="42" y="101" font-size="18" style="fill:#F7B32B;font-family:'JetBrains Mono',monospace">❯</text><rect x="62" y="88" width="10" height="16" fill="#F4F5F7"/><text x="30" y="56" font-size="15" style="fill:#F4F5F7;font-family:Inter,Arial,sans-serif">Claude Code</text></svg></figure>
+   </li>
+  </ol>
+ </div>
+</section>
+
+<style>
+.make{background:var(--skyl)}
+.make .step{border-color:var(--line)}
+.link{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+.link div{background:var(--paper);border-radius:10px;padding:10px 12px;font-size:14.5px}
+.link b{display:block}
+.link .bad{outline:2px dashed var(--org)}
+@media(max-width:600px){.link{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band make" id="make">
+ <div class="wrap">
+  <h2>Part B: make a skill, every time you find a good video</h2>
+  <ol class="steps">
+   <li class="step">
+    <div class="num">1</div>
+    <div>
+     <h3>Copy the right kind of link</h3>
+     <p>On YouTube, open the video or the playlist and copy the address from the browser bar.</p>
+     <div class="link">
+      <div><b>One video</b><code>youtube.com/watch?v=…</code></div>
+      <div><b>A playlist (best)</b><code>…playlist?list=…</code></div>
+      <div class="bad"><b>Not a channel</b><code>youtube.com/@name</code> has hundreds of videos.</div>
+     </div>
+     <p class="say">Start small. A 5 to 10 video playlist is a good first test.</p>
+    </div>
+    <figure class="pic"><svg viewBox="0 0 240 150" role="img" aria-label="A browser address bar with a playlist link being copied"><rect x="10" y="22" width="220" height="110" rx="12" fill="var(--paper)" stroke="#0C0F14" stroke-width="2"/><rect x="24" y="36" width="192" height="26" rx="13" fill="#232B37" stroke="#F7B32B" stroke-width="2"/><text x="36" y="54" font-size="12" style="fill:#0C0F14;font-family:'JetBrains Mono',monospace">…playlist?list=PLQP…</text><g fill="#F7B32B"><rect x="24" y="76" width="56" height="34" rx="5"/><rect x="92" y="76" width="56" height="34" rx="5"/><rect x="160" y="76" width="56" height="34" rx="5"/></g><g fill="#fff"><path d="M46 85L60 93L46 101z"/><path d="M114 85L128 93L114 101z"/><path d="M182 85L196 93L182 101z"/></g></svg></figure>
+   </li>
+   <li class="step">
+    <div class="num">2</div>
+    <div>
+     <h3>Start Claude Code and give the order</h3>
+     <p>Open the terminal, type <code>claude</code>, press <kbd>Return</kbd>. In the <b>❯</b> box, type <code>/video-to-skill</code>, a space, the link, a space, and one sentence on what you want. Use the <a href="#builder">command builder</a> below to write it for you.</p>
+     <div class="cmd"><pre>/video-to-skill https://www.youtube.com/playlist?list=YOUR_PLAYLIST_ID Build a Copilot skill for a project manager / design manager: the features shown, the exact prompts used, and how to apply them to real project work. Output in English.</pre><button class="copy" type="button">Copy</button></div>
+    </div>
+    <figure class="pic mac"><img src="shots/step6-run-started.png" alt="The video-to-skill command pasted and the engine preparing its runtime" loading="lazy"><figcaption>The first run also sets up its own engine</figcaption></figure>
+    <figure class="pic win"><svg viewBox="0 0 240 150" role="img" aria-label="A command going into the Claude Code box"><rect x="14" y="20" width="212" height="110" rx="12" fill="#0C0F14"/><text x="28" y="62" font-size="13" style="fill:#F7B32B;font-family:'JetBrains Mono',monospace">❯ /video-to-skill</text><text x="28" y="84" font-size="13" style="fill:#F4F5F7;font-family:'JetBrains Mono',monospace">  …list=PLQP… goal</text><circle cx="196" cy="104" r="14" fill="#F7B32B"/><path d="M190 104l5 5l8 -9" stroke="#fff" stroke-width="3" fill="none"/></svg></figure>
+   </li>
+   <li class="step">
+    <div class="num">3</div>
+    <div>
+     <h3>Answer one question, then let it work</h3>
+     <p>It lists the videos and may suggest splitting a long course into several focused skills. Press <kbd>Return</kbd> to accept, or type <b>all</b>. Then leave it: it downloads, listens, reads the screen, writes, and has a second Claude check each skill.</p>
+     <p class="note">Keep the computer awake and plugged in. Pressing <kbd>Esc</kbd> stops the run.</p>
+    </div>
+    <figure class="pic"><svg viewBox="0 0 240 150" role="img" aria-label="Gears turning while a progress bar fills"><g transform="translate(86 62)"><circle r="30" fill="#F7B32B"/><circle r="11" fill="var(--paper)"/><g fill="#F7B32B"><rect x="-6" y="-42" width="12" height="14" rx="3"/><rect x="-6" y="28" width="12" height="14" rx="3"/><rect x="-42" y="-6" width="14" height="12" rx="3"/><rect x="28" y="-6" width="14" height="12" rx="3"/></g></g><g transform="translate(150 50)"><circle r="20" fill="#F7B32B"/><circle r="7" fill="var(--paper)"/></g><rect x="30" y="118" width="180" height="14" rx="7" fill="var(--paper)" stroke="#0C0F14" stroke-width="1.5"/><rect x="30" y="118" width="118" height="14" rx="7" fill="#F7B32B"/></svg></figure>
+   </li>
+   <li class="step">
+    <div class="num">4</div>
+    <div>
+     <h3>Read the names it gives you</h3>
+     <p>At the end it prints the new skill names, for example <code>/copilot-free-basics</code>. They work straight away in any new Claude Code session. To see them all later:</p>
+     <div class="cmd mac"><pre>ls ~/.claude/skills</pre><button class="copy" type="button">Copy</button></div>
+     <div class="cmd win"><pre>dir $HOME\.claude\skills</pre><button class="copy" type="button">Copy</button></div>
+    </div>
+    <figure class="pic"><svg viewBox="0 0 240 150" role="img" aria-label="Three skill cards fanned out"><g transform="rotate(-8 120 80)"><rect x="60" y="24" width="100" height="116" rx="10" fill="#F7B32B"/></g><g transform="rotate(6 120 80)"><rect x="80" y="22" width="100" height="116" rx="10" fill="#B97F1C"/></g><rect x="70" y="18" width="100" height="116" rx="10" fill="#fff" stroke="#0C0F14" stroke-width="2"/><text x="82" y="44" font-size="13" style="fill:#12161D;font-family:'JetBrains Mono',monospace">/my-skill</text><g stroke="#F7B32B" stroke-width="3" fill="none" stroke-linecap="round"><path d="M84 68l4 4l8 -8"/><path d="M84 92l4 4l8 -8"/></g></svg></figure>
+   </li>
+  </ol>
+ </div>
+</section>
+
+<style>
+.builder{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:20px;align-items:start}
+.form{display:grid;gap:14px}
+.form label{font-weight:600;display:block;margin-bottom:6px}
+.form input,.form select,.form textarea{width:100%;font:16px Inter,sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+.form textarea{min-height:84px;resize:vertical}
+.warn{font-size:15px;color:var(--org);min-height:1.5em}
+.out h3{margin-bottom:10px}
+@media(max-width:760px){.builder{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="builder">
+ <div class="wrap">
+  <h2>Command builder: paste a link, get the order</h2>
+  <div class="builder">
+   <form class="form" id="bform">
+    <div><label for="blink">YouTube link</label><input id="blink" type="url" inputmode="url" value="" placeholder="https://www.youtube.com/playlist?list=…" autocomplete="off"></div>
+    <div><label for="brole">I am a</label><input id="brole" value="project manager / design manager"></div>
+    <div><label for="bgoal">I want the skill to</label>
+     <select id="bgoal">
+      <option value="apply">teach the method and apply it to my real work</option>
+      <option value="prompts">collect the exact prompts and when to use each</option>
+      <option value="quiz">teach me step by step and quiz me</option>
+      <option value="ref">be a quick reference I can ask questions</option>
+     </select></div>
+    <div><label for="bextra">Anything else (optional)</label><textarea id="bextra" placeholder="e.g. focus on Teams and Outlook, skip the pricing parts"></textarea></div>
+    <div class="warn" id="bwarn" aria-live="polite"></div>
+   </form>
+   <div class="out">
+    <h3>Your command</h3>
+    <div class="cmd"><pre id="bout"></pre><button class="copy" type="button">Copy</button></div>
+    <p class="say">Paste it into the <b>❯</b> box in Claude Code and press <kbd>Return</kbd>.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.use{background:var(--skyl)}
+table{border-collapse:collapse;width:100%;background:var(--paper);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 15px Inter,Arial,sans-serif;background:#232B37}
+td code{white-space:normal}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.5em;font-weight:600}}
+</style>
+<section class="band use" id="use">
+ <div class="wrap">
+  <h2>Part C: use the skill you made</h2>
+  <p style="margin-top:12px;max-width:68ch">Each skill is a tutor, a quiz master and a consultant in one. Type its name in Claude Code, then what you want. The names below are examples.</p>
+  <div class="scroll" style="margin-top:16px">
+   <table class="stack">
+    <thead><tr><th>I want to</th><th>Type this</th></tr></thead>
+    <tbody>
+     <tr><td>Learn from the start</td><td><code>/copilot-skill start</code></td></tr>
+     <tr><td>Practise</td><td><code>/copilot-skill Give me an exercise and review my answer.</code></td></tr>
+     <tr><td>Apply it to my work</td><td><code>/copilot-skill Audit this document using the course's method.</code></td></tr>
+     <tr><td>Look something up</td><td><code>/copilot-skill What did the course say about meeting summaries?</code></td></tr>
+     <tr><td>Use it in the Claude app too</td><td>Zip the skill's folder from <code>.claude/skills</code> and upload it in Claude's settings, under skills.</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(20px,3vw,40px);margin-top:18px}
+.dd{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.dd li{padding:12px 14px 12px 44px;border-radius:10px;background:var(--skyl);position:relative}
+.dd li::before{position:absolute;left:14px;top:11px;font:700 18px Inter,Arial,sans-serif}
+.dd .y::before{content:"✓";color:var(--teal)}
+.dd .n::before{content:"✕";color:var(--org)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="fix">
+ <div class="wrap">
+  <h2>If something goes wrong</h2>
+  <div class="two">
+   <div>
+    <h3 style="margin-bottom:12px">Good habits</h3>
+    <ul class="dd">
+     <li class="y">Test on a short playlist before a 50-video course.</li>
+     <li class="y">Always add one sentence of goal after the link.</li>
+     <li class="y">Read the plan it shows before saying yes.</li>
+     <li class="n">Paste a channel link: too big, too slow.</li>
+     <li class="n">Close the lid or let the computer sleep mid-run.</li>
+     <li class="n">Expect it to open paywalled or members-only videos.</li>
+     <li class="n">Use videos you are not allowed to download. Check the video's licence and YouTube's terms; this is for your own learning.</li>
+    </ul>
+   </div>
+   <div class="scroll">
+    <table class="stack">
+     <thead><tr><th>You see</th><th>Do this</th></tr></thead>
+     <tbody>
+      <tr class="mac"><td><code>command not found: claude</code></td><td>Run step 4 of Part A again, then open a new Terminal window.</td></tr>
+      <tr class="mac"><td><code>/opt/homebrew/bin/brew: No such file</code></td><td>Older Intel Macs keep Homebrew in <code>/usr/local</code>. Replace <code>/opt/homebrew</code> with <code>/usr/local</code> in both lines.</td></tr>
+      <tr class="mac"><td>"Sorry, try again" after the password</td><td>Retype your Mac login password slowly. Nothing shows as you type.</td></tr>
+      <tr class="win"><td><code>'claude' is not recognized</code></td><td>Close PowerShell, open a new one, try again. Still failing: rerun the Claude Code installer.</td></tr>
+      <tr class="win"><td>"running scripts is disabled"</td><td>Use <code>npx.cmd</code> instead of <code>npx</code>, exactly as in step 4.</td></tr>
+      <tr class="win"><td><code>ffmpeg</code> not found during a run</td><td>Open a new PowerShell window so it picks up the winget installs, then start <code>claude</code> again.</td></tr>
+      <tr><td><code>/video-to-skill</code> not recognised</td><td>Type <code>/exit</code>, start <code>claude</code> again so it reloads skills.</td></tr>
+      <tr><td>The run looks frozen</td><td>Long videos work silently. After 15 minutes with no change, press <kbd>Esc</kbd> and paste the same command: it resumes.</td></tr>
+     </tbody>
+    </table>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.cardband{position:relative;overflow:hidden}
+.cheat{background:rgba(26,32,42,.85);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,32px);display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px;margin-top:18px}
+.cheat div{border:2px dashed var(--line);border-radius:12px;padding:14px}
+.cheat b{display:block;font:700 30px/1 Inter,Arial,sans-serif;color:var(--org);margin-bottom:8px}
+.cheat code{display:block;font-size:15px;margin-bottom:6px;overflow-wrap:anywhere}
+.cheat span{font-size:14.5px;color:var(--soft)}
+.cardband h2{text-transform:uppercase}.cardband h2 span{display:block;color:var(--org)}.wm{position:absolute;right:2%;bottom:-6%;height:120%;opacity:.07;pointer-events:none}
+footer{padding:22px max(5vw,16px) 40px;font-size:14px;color:var(--soft);border-top:1px solid var(--line)}
+footer .sig{display:flex;gap:14px;align-items:center;margin-bottom:12px;color:var(--ink)}footer .sig svg{width:40px;height:auto}
+footer a{color:var(--ink)}
+</style>
+<section class="band cardband grid" id="card">
+ <svg class="wm" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="56 0 708 866" role="img" aria-label="AH logo">
+<path fill="#FFFFFF" d="M291 782L66 652V256L410 58L494 106.5V685L426 725V145.7L410 136.5L134 295.8V613L291 703.6Z"/>
+<path fill="#FFFFFF" d="M582 275L652 315V594L582 635V500H494V432H582Z"/>
+<path fill="#E9A13C" fill-rule="evenodd" d="M530 127L753 256V652L410 850L323 800V500H237V651L169 612V316L394 183.5V762L410 771.5L685 613V295.8L530 205.7ZM237 354.7L323 304V432H237Z"/>
+<circle cx="505" cy="40" r="30" fill="#7A6B72"/>
+</svg>
+
+ <div class="wrap" style="position:relative">
+  <h2>Cheat card<span>four lines to remember</span></h2>
+  <div class="cheat">
+   <div><b>1</b><code>claude</code><span>Start Claude Code in the terminal.</span></div>
+   <div><b>2</b><code>/video-to-skill &lt;link&gt; &lt;goal&gt;</code><span>Turn a video or playlist into skills.</span></div>
+   <div><b>3</b><code class="mac">ls ~/.claude/skills</code><code class="win">dir $HOME\.claude\skills</code><span>List the skills you have.</span></div>
+   <div><b>4</b><code>/skill-name start</code><span>Learn from a skill you made.</span></div>
+  </div>
+ </div>
+</section>
+<footer>
+ <div class="wrap">
+  <div class="sig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="56 0 708 866" role="img" aria-label="AH logo">
+<path fill="#FFFFFF" d="M291 782L66 652V256L410 58L494 106.5V685L426 725V145.7L410 136.5L134 295.8V613L291 703.6Z"/>
+<path fill="#FFFFFF" d="M582 275L652 315V594L582 635V500H494V432H582Z"/>
+<path fill="#E9A13C" fill-rule="evenodd" d="M530 127L753 256V652L410 850L323 800V500H237V651L169 612V316L394 183.5V762L410 771.5L685 613V295.8L530 205.7ZM237 354.7L323 304V432H237Z"/>
+<circle cx="505" cy="40" r="30" fill="#7A6B72"/>
+</svg>
+<div><b>Ahmed ElHadidi</b><br><span style="color:var(--soft)">Design Management | BIM | Digital Transformation | AI</span></div></div>
+  <p>Built and tested on a Mac on 8 December 2026; screenshots are from that run. Windows steps follow the official Claude Code and winget instructions but were not run on a PC for this guide.</p>
+  <p>An independent guide. Not affiliated with Anthropic, YouTube or the video-to-skill author.</p>
+  <p>Sources: <a href="https://github.com/Lum1104/video-to-skill">Lum1104/video-to-skill</a> · <a href="https://code.claude.com/docs/en/setup">Claude Code set-up docs</a> · <a href="https://brew.sh">Homebrew</a></p>
+ </div>
+</footer>
+
+<script>
+{
+const body=document.body;
+const setOS=os=>{body.dataset.os=os;for(const b of document.querySelectorAll('.os button'))b.setAttribute('aria-pressed',String(b.dataset.set===os));try{localStorage.setItem('v2s-os',os)}catch(e){}};
+let start='mac';
+try{start=localStorage.getItem('v2s-os')||(/Win/i.test(navigator.userAgent)?'win':'mac')}catch(e){start=/Win/i.test(navigator.userAgent)?'win':'mac'}
+setOS(start);
+for(const b of document.querySelectorAll('.os button'))b.addEventListener('click',()=>setOS(b.dataset.set));
+document.addEventListener('click',async e=>{
+ const btn=e.target.closest('.copy');if(!btn)return;
+ const pre=btn.parentElement.querySelector('pre');const txt=pre.textContent.trim();
+ try{await navigator.clipboard.writeText(txt);btn.textContent='Copied'}catch(err){const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Selected: press copy'}
+ setTimeout(()=>{btn.textContent='Copy'},1800);
+});
+const goals={apply:'teach the method shown and how to apply it to my real project work',prompts:'collect the exact prompts shown, with when and why to use each one',quiz:'teach me step by step from the start and quiz me after each part',ref:'act as a quick reference I can ask questions about the content'};
+const $=id=>document.getElementById(id);
+const build=()=>{
+ const link=$('blink').value.trim(),role=$('brole').value.trim()||'professional',extra=$('bextra').value.trim();
+ let w='';
+ if(!link)w='Paste a YouTube link first.';
+ else if(/youtube\.com\/@|\/channel\/|\/c\//i.test(link)&&!/list=/.test(link))w='That is a channel link. Open one of its playlists and copy that link instead.';
+ else if(!/(youtube\.com|youtu\.be)/i.test(link))w='This does not look like a YouTube link.';
+ $('bwarn').textContent=w;
+ $('bout').textContent=`/video-to-skill ${link||'<YouTube link>'} Build a skill for a ${role}: ${goals[$('bgoal').value]}.${extra?' '+extra:''} Output in English.`;
+};
+for(const id of ['blink','brole','bgoal','bextra'])$(id).addEventListener('input',build);
+$('bform').addEventListener('submit',e=>e.preventDefault());
+build();
+}
+</script>
+</body>
+</html>
